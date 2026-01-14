@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="manifest" href="manifest.json" />
+    <title>夫婦の諍いログ記録</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-top">
+        <h1>夫婦の諍いログ記録</h1>
+        <p class="subtitle">端末内にのみ保存・送信なし</p>
+      </div>
+      <p class="privacy-note">
+        このアプリは端末内にのみ保存されます。機種変更時はJSON書き出し推奨。
+      </p>
+    </header>
+
+    <main class="app-main">
+      <section id="section-list" class="app-section is-active" aria-labelledby="nav-list">
+        <div class="section-header">
+          <h2>一覧</h2>
+          <button class="primary-button" id="quick-add">+ 追加</button>
+        </div>
+        <div id="list-empty" class="empty-state">
+          <p>まだログがありません。下の「追加」から記録しましょう。</p>
+        </div>
+        <ul id="log-list" class="log-list" aria-live="polite"></ul>
+        <div id="detail-panel" class="detail-panel" hidden>
+          <div class="detail-header">
+            <h3>詳細</h3>
+            <div class="detail-actions">
+              <button class="ghost-button" id="detail-edit">編集</button>
+              <button class="danger-button" id="detail-delete">削除</button>
+            </div>
+          </div>
+          <div id="detail-body" class="detail-body"></div>
+        </div>
+      </section>
+
+      <section id="section-add" class="app-section" aria-labelledby="nav-add">
+        <div class="section-header">
+          <h2 id="form-title">追加</h2>
+          <div class="mode-toggle">
+            <button class="toggle-button is-active" data-mode="quick">超短縮</button>
+            <button class="toggle-button" data-mode="detail">詳細</button>
+          </div>
+        </div>
+        <form id="log-form" class="log-form">
+          <input type="hidden" name="id" />
+          <input type="hidden" name="createdAt" />
+          <div class="form-grid">
+            <label>
+              日付*
+              <input type="date" name="date" required />
+            </label>
+            <label>
+              開始
+              <input type="time" name="timeStart" />
+            </label>
+            <label>
+              終了
+              <input type="time" name="timeEnd" />
+            </label>
+            <label>
+              場所
+              <input type="text" name="place" placeholder="自宅/外出先" />
+            </label>
+          </div>
+
+          <div class="form-row">
+            <span class="label-title">参加者</span>
+            <div class="chip-group">
+              <label><input type="checkbox" name="attendees" value="wife" />妻</label>
+              <label><input type="checkbox" name="attendees" value="me" />私</label>
+              <label><input type="checkbox" name="attendees" value="child" />子</label>
+              <label><input type="checkbox" name="attendees" value="other" />その他</label>
+            </div>
+          </div>
+
+          <label class="form-row">
+            トリガー*
+            <select name="trigger" required>
+              <option value="">選択</option>
+              <option value="寝かしつけ">寝かしつけ</option>
+              <option value="離乳食">離乳食</option>
+              <option value="夜泣き">夜泣き</option>
+              <option value="家事分担">家事分担</option>
+              <option value="金銭">金銭</option>
+              <option value="体調">体調</option>
+              <option value="その他">その他</option>
+            </select>
+          </label>
+
+          <div class="mode-section" data-mode="detail">
+            <label class="form-row">
+              直前状況・事実（1行）
+              <input type="text" name="preContext" />
+            </label>
+            <label class="form-row">
+              相手の言動 原文
+              <textarea name="partnerSpeech" rows="4"></textarea>
+            </label>
+            <div class="form-row">
+              <span class="label-title">観測（行動）</span>
+              <div class="chip-group">
+                <label><input type="checkbox" name="partnerActionObserved" value="無口" />無口</label>
+                <label><input type="checkbox" name="partnerActionObserved" value="無視" />無視</label>
+                <label><input type="checkbox" name="partnerActionObserved" value="声量↑" />声量↑</label>
+                <label><input type="checkbox" name="partnerActionObserved" value="退室" />退室</label>
+                <label><input type="checkbox" name="partnerActionObserved" value="ため息" />ため息</label>
+                <label><input type="checkbox" name="partnerActionObserved" value="スマホ" />スマホ</label>
+                <label><input type="checkbox" name="partnerActionObserved" value="その他" />その他</label>
+              </div>
+            </div>
+            <label class="form-row">
+              あなたの返答 原文
+              <textarea name="mySpeech" rows="3"></textarea>
+            </label>
+            <label class="form-row">
+              提案/代案 原文
+              <textarea name="myProposal" rows="3"></textarea>
+            </label>
+            <label class="form-row">
+              揉め起点 原文
+              <textarea name="conflictPivot" rows="3"></textarea>
+            </label>
+            <label class="form-row">
+              エスカレーション（カンマ区切り）
+              <input type="text" name="escalationTimeline" placeholder="無口,言い争い,退避" />
+            </label>
+          </div>
+
+          <label class="form-row">
+            結果
+            <select name="result">
+              <option value="">選択</option>
+              <option value="合意">合意</option>
+              <option value="不成立">不成立</option>
+              <option value="一時中断">一時中断</option>
+              <option value="退避">退避</option>
+              <option value="外出">外出</option>
+              <option value="その他">その他</option>
+            </select>
+          </label>
+
+          <label class="form-row">
+            子への影響
+            <select name="childImpact">
+              <option value="なし">なし</option>
+              <option value="子の前で言い争い">子の前で言い争い</option>
+              <option value="寝かしつけ崩壊">寝かしつけ崩壊</option>
+              <option value="離乳食中断">離乳食中断</option>
+              <option value="その他">その他</option>
+            </select>
+          </label>
+
+          <div class="form-row">
+            <span class="label-title">証拠</span>
+            <div class="chip-group">
+              <label><input type="checkbox" name="evidenceLine" />LINE</label>
+              <label><input type="checkbox" name="evidenceScreenshot" />スクショ</label>
+              <label><input type="checkbox" name="evidenceAudio" />音声</label>
+              <label><input type="checkbox" name="evidencePhoto" />写真</label>
+            </div>
+            <input type="text" name="evidenceOtherText" placeholder="その他メモ" />
+          </div>
+
+          <label class="form-row">
+            補足
+            <textarea name="notes" rows="3"></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-button">保存</button>
+            <button type="button" class="ghost-button" id="cancel-edit" hidden>キャンセル</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="section-search" class="app-section" aria-labelledby="nav-search">
+        <div class="section-header">
+          <h2>検索・フィルタ</h2>
+        </div>
+        <form id="search-form" class="search-form">
+          <label>
+            フリーワード（原文）
+            <input type="search" name="keyword" placeholder="相手の言動/あなたの返答/起点など" />
+          </label>
+          <div class="form-grid">
+            <label>
+              開始日
+              <input type="date" name="from" />
+            </label>
+            <label>
+              終了日
+              <input type="date" name="to" />
+            </label>
+          </div>
+          <div class="form-grid">
+            <label>
+              トリガー
+              <select name="trigger">
+                <option value="">すべて</option>
+                <option value="寝かしつけ">寝かしつけ</option>
+                <option value="離乳食">離乳食</option>
+                <option value="夜泣き">夜泣き</option>
+                <option value="家事分担">家事分担</option>
+                <option value="金銭">金銭</option>
+                <option value="体調">体調</option>
+                <option value="その他">その他</option>
+              </select>
+            </label>
+            <label>
+              結果
+              <select name="result">
+                <option value="">すべて</option>
+                <option value="合意">合意</option>
+                <option value="不成立">不成立</option>
+                <option value="一時中断">一時中断</option>
+                <option value="退避">退避</option>
+                <option value="外出">外出</option>
+                <option value="その他">その他</option>
+              </select>
+            </label>
+            <label>
+              子への影響
+              <select name="childImpact">
+                <option value="">すべて</option>
+                <option value="なし">なし</option>
+                <option value="子の前で言い争い">子の前で言い争い</option>
+                <option value="寝かしつけ崩壊">寝かしつけ崩壊</option>
+                <option value="離乳食中断">離乳食中断</option>
+                <option value="その他">その他</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="primary-button">検索</button>
+            <button type="button" class="ghost-button" id="search-reset">リセット</button>
+          </div>
+        </form>
+        <div id="search-result" class="search-result"></div>
+      </section>
+
+      <section id="section-settings" class="app-section" aria-labelledby="nav-settings">
+        <div class="section-header">
+          <h2>設定</h2>
+        </div>
+        <div class="card">
+          <h3>エクスポート / インポート</h3>
+          <p>週1でJSON保存推奨。端末内からのみ操作されます。</p>
+          <div class="export-actions">
+            <button class="primary-button" id="export-json">JSONエクスポート</button>
+            <button class="primary-button" id="export-csv">CSVエクスポート</button>
+          </div>
+          <div class="import-block">
+            <label class="form-row">
+              JSONインポート
+              <input type="file" id="import-json" accept="application/json" />
+            </label>
+            <div class="form-row">
+              <label><input type="radio" name="importMode" value="merge" checked />マージ</label>
+              <label><input type="radio" name="importMode" value="replace" />全置換</label>
+            </div>
+            <button class="ghost-button" id="import-run">インポート実行</button>
+          </div>
+          <div class="share-block" id="share-block" hidden>
+            <button class="ghost-button" id="share-latest">共有（Web Share）</button>
+          </div>
+        </div>
+
+        <div class="card danger-zone">
+          <h3>データ全削除</h3>
+          <p>危険操作です。二段階確認を行います。</p>
+          <button class="danger-button" id="delete-all">全削除</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="メインナビ">
+      <button id="nav-list" class="nav-button is-active" data-target="section-list">一覧</button>
+      <button id="nav-add" class="nav-button" data-target="section-add">追加</button>
+      <button id="nav-search" class="nav-button" data-target="section-search">検索</button>
+      <button id="nav-settings" class="nav-button" data-target="section-settings">設定</button>
+    </nav>
+
+    <script src="storage.js"></script>
+    <script src="export_import.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
